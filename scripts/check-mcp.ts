@@ -10,6 +10,7 @@
 //    (what makes re-sending a batch safe) and overlaps.
 //  - The server-built timesheet matches the export builder and flags what the
 //    Timesheet page flags.
+//  - The consent page submits Allow when Enter is pressed.
 
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -543,6 +544,19 @@ const account = {
     JSON.stringify(sum.checks.day_totals) !== JSON.stringify(ind.checks.day_totals),
     'and the two views really differ on this week (so the check means something)'
   );
+}
+
+// Consent page: pressing Enter in the password field submits with the form's
+// first submit button, so Allow must come before Deny in the markup.
+{
+  const fs = await import('node:fs');
+  const page = fs.readFileSync(new URL('../app/oauth/authorize/page.tsx', import.meta.url), 'utf8');
+  const submits = [...page.matchAll(/<button\b[^>]*>/g)]
+    .map((m) => m[0])
+    .filter((tag) => /\btype="submit"/.test(tag))
+    .map((tag) => /\bvalue="(\w+)"/.exec(tag)?.[1]);
+  eq(submits, ['allow', 'deny'], 'consent page: Allow is the first submit button (Enter approves)');
+  ok(!/\border\s*:/.test(page), 'consent page: no CSS reordering, so focus order matches what is shown');
 }
 
 console.log(`✓ ${checks} MCP checks passed`);
