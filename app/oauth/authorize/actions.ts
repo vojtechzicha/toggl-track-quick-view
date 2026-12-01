@@ -43,9 +43,20 @@ export async function decideMcpAuthorization(formData: FormData) {
   }
   const { request } = validation;
 
-  if (formData.get('decision') !== 'allow') {
-    redirect(buildRedirect(request.redirectUri, { error: 'access_denied', state: request.state, iss: origin }));
+  const decision = formData.get('decision');
+  if (decision === 'deny') {
+    redirect(
+      buildRedirect(request.redirectUri, {
+        error: 'access_denied',
+        error_description: 'Denied on the consent page.',
+        state: request.state,
+        iss: origin,
+      })
+    );
   }
+  // A submit without a submitter (a password manager, requestSubmit()) carries
+  // no decision: show the page again rather than approve or deny for the user.
+  if (decision !== 'allow') redirect(`/oauth/authorize?${new URLSearchParams(params)}`);
 
   if (!verifyPassword(String(formData.get('password') ?? ''))) {
     consecutiveFailures += 1;

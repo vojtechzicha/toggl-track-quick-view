@@ -75,12 +75,15 @@ export default async function AuthorizePage({
         </div>
         {pwError && <div className="err-msg">Incorrect password.</div>}
 
+        {/* Allow comes first: pressing Enter in the password field submits
+            with the form's first submit button. No CSS reordering, so the
+            visual order matches the focus order. */}
         <div className="row">
-          <button className="btn" type="submit" name="decision" value="deny">
-            Deny
-          </button>
           <button className="btn btn-primary" type="submit" name="decision" value="allow">
             Allow
+          </button>
+          <button className="btn" type="submit" name="decision" value="deny">
+            Deny
           </button>
         </div>
       </form>
